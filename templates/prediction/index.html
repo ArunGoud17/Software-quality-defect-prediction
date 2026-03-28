@@ -1,0 +1,886 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- Dashboard Section -->
+<div id="dashboard" class="content-section">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">
+            <i class="fas fa-tachometer-alt me-2"></i>
+            Dashboard
+        </h1>
+    </div>
+    
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Total Predictions
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="total-predictions">0</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-brain fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Total Modules
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="total-modules">0</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-code fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Defective Modules
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="defective-modules">0</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-bug fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Model Status
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="model-status">Not Trained</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-cogs fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Quick Actions</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary" onclick="showSection('predict')">
+                            <i class="fas fa-brain me-2"></i>
+                            Make Predictions
+                        </button>
+                        <button class="btn btn-success" onclick="showSection('train')">
+                            <i class="fas fa-cogs me-2"></i>
+                            Train Models
+                        </button>
+                        <button class="btn btn-info" onclick="showSection('evaluation')">
+                            <i class="fas fa-chart-bar me-2"></i>
+                            View Evaluation
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">System Information</h6>
+                </div>
+                <div class="card-body">
+                    <p><strong>Framework:</strong> Django + Bootstrap</p>
+                    <p><strong>ML Models:</strong> Random Forest, Gradient Boosting, XGBoost</p>
+                    <p><strong>Ensemble:</strong> Voting Classifier</p>
+                    <p><strong>Features:</strong> 8 software metrics</p>
+                    <p class="mb-0"><strong>Prediction:</strong> Binary classification (Defect/No Defect)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Predict Section -->
+<div id="predict" class="content-section" style="display: none;">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">
+            <i class="fas fa-brain me-2"></i>
+            Predict Defects
+        </h1>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Upload Software Metrics</h6>
+                </div>
+                <div class="card-body">
+                    <form id="prediction-form">
+                        <div class="mb-3">
+                            <label for="csv-data" class="form-label">CSV Data</label>
+                            <textarea class="form-control" id="csv-data" rows="10" 
+                                placeholder="Paste your CSV data here..."></textarea>
+                            <div class="form-text">
+                                Required columns: Module_ID, LOC, Cyclomatic_Complexity, Num_Functions, Halstead_Volume, Maintainability_Index
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-outline-secondary" onclick="loadSampleData()">
+                                Load Sample Data
+                            </button>
+                            <button type="submit" class="btn btn-primary" id="predict-btn">
+                                <i class="fas fa-brain me-2"></i>
+                                Predict Defects
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6">
+            <div class="card shadow" id="prediction-results" style="display: none;">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Prediction Results</h6>
+                </div>
+                <div class="card-body" id="results-content">
+                    <!-- Results will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Train Section -->
+<div id="train" class="content-section" style="display: none;">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">
+            <i class="fas fa-cogs me-2"></i>
+            Train Models
+        </h1>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Model Training Pipeline</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <h6>Training Status</h6>
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="badge bg-secondary me-2" id="training-status">Idle</span>
+                            <span id="training-step">Ready to start training</span>
+                        </div>
+                        <div class="progress mb-3" style="display: none;" id="training-progress-container">
+                            <div class="progress-bar" role="progressbar" style="width: 0%" id="training-progress"></div>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-success" onclick="startTraining()" id="start-training-btn">
+                        <i class="fas fa-play me-2"></i>
+                        Start Training
+                    </button>
+                    
+                    <div class="mt-4" id="training-results" style="display: none;">
+                        <h6>Training Results</h6>
+                        <div id="training-results-content">
+                            <!-- Results will be populated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Training Pipeline</h6>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-marker"></div>
+                            <div class="timeline-content">
+                                <h6>Data Preprocessing</h6>
+                                <p class="text-muted small">Load and preprocess software metrics</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-marker"></div>
+                            <div class="timeline-content">
+                                <h6>Feature Engineering</h6>
+                                <p class="text-muted small">Create derived features and scale data</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-marker"></div>
+                            <div class="timeline-content">
+                                <h6>Base Model Training</h6>
+                                <p class="text-muted small">Train RF, GB, and XGBoost models</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-marker"></div>
+                            <div class="timeline-content">
+                                <h6>Ensemble Creation</h6>
+                                <p class="text-muted small">Combine models using Voting Classifier</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-marker"></div>
+                            <div class="timeline-content">
+                                <h6>Model Evaluation</h6>
+                                <p class="text-muted small">Evaluate performance metrics</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Evaluation Section -->
+<div id="evaluation" class="content-section" style="display: none;">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">
+            <i class="fas fa-chart-bar me-2"></i>
+            Model Evaluation
+        </h1>
+    </div>
+    
+    <div id="evaluation-content">
+        <div class="text-center py-5">
+            <i class="fas fa-spinner fa-spin fa-2x text-muted"></i>
+            <p class="mt-3 text-muted">Loading evaluation data...</p>
+        </div>
+    </div>
+</div>
+
+<!-- History Section -->
+<div id="history" class="content-section" style="display: none;">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">
+            <i class="fas fa-history me-2"></i>
+            Prediction History
+        </h1>
+    </div>
+    
+    <div class="card shadow">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">Recent Predictions</h6>
+        </div>
+        <div class="card-body">
+            <div id="history-content">
+                <div class="text-center py-5">
+                    <i class="fas fa-spinner fa-spin fa-2x text-muted"></i>
+                    <p class="mt-3 text-muted">Loading prediction history...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Sample CSV data
+const sampleCsvData = `Module_ID,LOC,Cyclomatic_Complexity,Num_Functions,Halstead_Volume,Maintainability_Index
+M1,120,8,5,350.6,75.3
+M2,230,12,10,480.2,60.8
+M3,95,5,3,310.4,78.1
+M4,400,22,15,900.1,45.5
+M5,150,9,6,370.7,70.0`;
+
+// Load sample data
+function loadSampleData() {
+    document.getElementById('csv-data').value = sampleCsvData;
+}
+
+// Load dashboard stats
+async function loadDashboardStats() {
+    try {
+        const response = await fetch('/api/stats/');
+        const data = await response.json();
+        
+        document.getElementById('total-predictions').textContent = data.total_predictions;
+        document.getElementById('total-modules').textContent = data.total_modules;
+        document.getElementById('defective-modules').textContent = data.defective_modules;
+        document.getElementById('model-status').textContent = data.model_trained ? 'Trained' : 'Not Trained';
+    } catch (error) {
+        console.error('Error loading dashboard stats:', error);
+    }
+}
+
+// Handle prediction form submission
+document.getElementById('prediction-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const csvData = document.getElementById('csv-data').value;
+    const predictBtn = document.getElementById('predict-btn');
+    const resultsDiv = document.getElementById('prediction-results');
+    const resultsContent = document.getElementById('results-content');
+    
+    if (!csvData.trim()) {
+        alert('Please provide CSV data');
+        return;
+    }
+    
+    // Show loading state
+    predictBtn.disabled = true;
+    predictBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Predicting...';
+    
+    try {
+        const response = await fetch('/api/predict/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({ csv_data: csvData })
+        });
+        
+        const data = await response.json();
+        
+        if (data.error) {
+            alert('Error: ' + data.error);
+        } else {
+            displayPredictionResults(data);
+            resultsDiv.style.display = 'block';
+        }
+    } catch (error) {
+        alert('Error making prediction: ' + error.message);
+    } finally {
+        predictBtn.disabled = false;
+        predictBtn.innerHTML = '<i class="fas fa-brain me-2"></i>Predict Defects';
+    }
+});
+
+// Display prediction results
+function displayPredictionResults(data) {
+    const resultsContent = document.getElementById('results-content');
+    
+    let html = `
+        <div class="row mb-3">
+            <div class="col-4 text-center">
+                <div class="bg-primary text-white p-2 rounded">
+                    <h5>${data.summary.total_modules}</h5>
+                    <small>Total Modules</small>
+                </div>
+            </div>
+            <div class="col-4 text-center">
+                <div class="bg-danger text-white p-2 rounded">
+                    <h5>${data.summary.predicted_defects}</h5>
+                    <small>Predicted Defects</small>
+                </div>
+            </div>
+            <div class="col-4 text-center">
+                <div class="bg-warning text-white p-2 rounded">
+                    <h5>${data.summary.high_risk_modules}</h5>
+                    <small>High Risk</small>
+                </div>
+            </div>
+        </div>
+        
+        <h6>Module Analysis</h6>
+        <div class="table-responsive">
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>Module</th>
+                        <th>Prediction</th>
+                        <th>Risk Level</th>
+                        <th>Defect Probability</th>
+                    </tr>
+                </thead>
+                <tbody>
+    `;
+    
+    data.predictions.forEach(pred => {
+        const riskClass = pred.risk_level === 'High' ? 'risk-high' : 
+                         pred.risk_level === 'Medium' ? 'risk-medium' : 'risk-low';
+        
+        html += `
+            <tr>
+                <td>${pred.module_id}</td>
+                <td>
+                    <span class="badge ${pred.prediction === 1 ? 'bg-danger' : 'bg-success'}">
+                        ${pred.prediction === 1 ? 'Defect' : 'No Defect'}
+                    </span>
+                </td>
+                <td>
+                    <span class="badge ${riskClass} text-white">
+                        ${pred.risk_level}
+                    </span>
+                </td>
+                <td>
+                    <div class="progress" style="height: 20px;">
+                        <div class="progress-bar" role="progressbar" 
+                             style="width: ${(pred.probability_defect * 100).toFixed(1)}%">
+                            ${(pred.probability_defect * 100).toFixed(1)}%
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        `;
+    });
+    
+    html += '</tbody></table></div>';
+    resultsContent.innerHTML = html;
+}
+
+// Start model training
+async function startTraining() {
+    const startBtn = document.getElementById('start-training-btn');
+    const statusBadge = document.getElementById('training-status');
+    const stepText = document.getElementById('training-step');
+    const progressContainer = document.getElementById('training-progress-container');
+    const progressBar = document.getElementById('training-progress');
+    
+    startBtn.disabled = true;
+    startBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Starting...';
+    
+    try {
+        const response = await fetch('/api/train/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            }
+        });
+        
+        const data = await response.json();
+        
+        if (data.error) {
+            alert('Error: ' + data.error);
+            return;
+        }
+        
+        currentTrainingId = data.training_id;
+        statusBadge.textContent = 'Training';
+        statusBadge.className = 'badge bg-warning me-2';
+        progressContainer.style.display = 'block';
+        
+        // Poll for training status
+        pollTrainingStatus();
+        
+    } catch (error) {
+        alert('Error starting training: ' + error.message);
+    } finally {
+        startBtn.disabled = false;
+        startBtn.innerHTML = '<i class="fas fa-play me-2"></i>Start Training';
+    }
+}
+
+// Poll training status
+async function pollTrainingStatus() {
+    if (!currentTrainingId) return;
+    
+    try {
+        const response = await fetch(`/api/train/?training_id=${currentTrainingId}`);
+        const data = await response.json();
+        
+        const statusBadge = document.getElementById('training-status');
+        const stepText = document.getElementById('training-step');
+        const progressBar = document.getElementById('training-progress');
+        const resultsDiv = document.getElementById('training-results');
+        const resultsContent = document.getElementById('training-results-content');
+        
+        // Update UI
+        stepText.textContent = data.current_step;
+        progressBar.style.width = data.progress + '%';
+        progressBar.textContent = data.progress + '%';
+        
+        if (data.status === 'completed') {
+            statusBadge.textContent = 'Completed';
+            statusBadge.className = 'badge bg-success me-2';
+            
+            // Display results
+            if (data.results) {
+                displayTrainingResults(data.results);
+                resultsDiv.style.display = 'block';
+            }
+            
+            currentTrainingId = null;
+        } else if (data.status === 'failed') {
+            statusBadge.textContent = 'Failed';
+            statusBadge.className = 'badge bg-danger me-2';
+            stepText.textContent = data.error_message || 'Training failed';
+            currentTrainingId = null;
+        } else {
+            // Continue polling
+            setTimeout(pollTrainingStatus, 2000);
+        }
+        
+    } catch (error) {
+        console.error('Error polling training status:', error);
+        setTimeout(pollTrainingStatus, 5000);
+    }
+}
+
+// Display training results
+function displayTrainingResults(results) {
+    const resultsContent = document.getElementById('training-results-content');
+    
+    let html = '<div class="row">';
+    
+    Object.entries(results).forEach(([modelName, metrics]) => {
+        html += `
+            <div class="col-md-6 mb-3">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">${modelName}</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-6">
+                                <small class="text-muted">AUC Score</small>
+                                <div class="h6">${metrics.auc.toFixed(3)}</div>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted">Accuracy</small>
+                                <div class="h6">${metrics.accuracy.toFixed(3)}</div>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted">Precision</small>
+                                <div class="h6">${metrics.precision.toFixed(3)}</div>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted">Recall</small>
+                                <div class="h6">${metrics.recall.toFixed(3)}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    
+    html += '</div>';
+    resultsContent.innerHTML = html;
+}
+
+// Load model evaluation
+async function loadModelEvaluation() {
+    const evaluationContent = document.getElementById('evaluation-content');
+    
+    try {
+        const response = await fetch('/api/evaluation/');
+        const data = await response.json();
+        
+        if (data.error) {
+            evaluationContent.innerHTML = `
+                <div class="text-center py-5">
+                    <i class="fas fa-exclamation-triangle fa-2x text-warning"></i>
+                    <p class="mt-3 text-muted">${data.error}</p>
+                    <button class="btn btn-primary" onclick="showSection('train')">
+                        Train Models First
+                    </button>
+                </div>
+            `;
+            return;
+        }
+        
+        displayEvaluationResults(data);
+        
+    } catch (error) {
+        evaluationContent.innerHTML = `
+            <div class="text-center py-5">
+                <i class="fas fa-exclamation-triangle fa-2x text-danger"></i>
+                <p class="mt-3 text-muted">Error loading evaluation data</p>
+            </div>
+        `;
+    }
+}
+
+// Display evaluation results
+function displayEvaluationResults(data) {
+    const evaluationContent = document.getElementById('evaluation-content');
+    
+    // Find best model
+    let bestModel = '';
+    let bestAuc = 0;
+    Object.entries(data).forEach(([name, metrics]) => {
+        if (metrics.auc > bestAuc) {
+            bestAuc = metrics.auc;
+            bestModel = name;
+        }
+    });
+    
+    let html = `
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card bg-success text-white">
+                    <div class="card-body text-center">
+                        <h4>${bestModel}</h4>
+                        <p class="mb-0">Best Performing Model</p>
+                        <h5>${(bestAuc * 100).toFixed(1)}% AUC Score</h5>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">Model Ranking</h6>
+                    </div>
+                    <div class="card-body">
+    `;
+    
+    // Sort models by AUC score
+    const sortedModels = Object.entries(data).sort(([,a], [,b]) => b.auc - a.auc);
+    
+    sortedModels.forEach(([name, metrics], index) => {
+        html += `
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <div>
+                    <span class="badge bg-primary me-2">${index + 1}</span>
+                    ${name}
+                </div>
+                <span class="text-muted">${metrics.auc.toFixed(3)}</span>
+            </div>
+        `;
+    });
+    
+    html += `
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+    `;
+    
+    // Model comparison cards
+    Object.entries(data).forEach(([modelName, metrics]) => {
+        html += `
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0">${modelName}</h6>
+                        ${modelName === bestModel ? '<span class="badge bg-success">Best</span>' : ''}
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-6 mb-3">
+                                <div class="text-center">
+                                    <div class="h4 text-primary">${(metrics.auc * 100).toFixed(1)}%</div>
+                                    <small class="text-muted">AUC Score</small>
+                                </div>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <div class="text-center">
+                                    <div class="h4 text-success">${(metrics.accuracy * 100).toFixed(1)}%</div>
+                                    <small class="text-muted">Accuracy</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-center">
+                                    <div class="h5">${metrics.precision.toFixed(3)}</div>
+                                    <small class="text-muted">Precision</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-center">
+                                    <div class="h5">${metrics.recall.toFixed(3)}</div>
+                                    <small class="text-muted">Recall</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        ${metrics.confusion_matrix ? `
+                        <div class="mt-3">
+                            <h6>Confusion Matrix</h6>
+                            <div class="row text-center">
+                                <div class="col-6">
+                                    <div class="bg-success text-white p-2 rounded mb-1">
+                                        ${metrics.confusion_matrix[0][0]}
+                                    </div>
+                                    <small>True Negatives</small>
+                                </div>
+                                <div class="col-6">
+                                    <div class="bg-danger text-white p-2 rounded mb-1">
+                                        ${metrics.confusion_matrix[0][1]}
+                                    </div>
+                                    <small>False Positives</small>
+                                </div>
+                                <div class="col-6">
+                                    <div class="bg-danger text-white p-2 rounded mb-1">
+                                        ${metrics.confusion_matrix[1][0]}
+                                    </div>
+                                    <small>False Negatives</small>
+                                </div>
+                                <div class="col-6">
+                                    <div class="bg-success text-white p-2 rounded mb-1">
+                                        ${metrics.confusion_matrix[1][1]}
+                                    </div>
+                                    <small>True Positives</small>
+                                </div>
+                            </div>
+                        </div>
+                        ` : ''}
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    
+    html += '</div>';
+    evaluationContent.innerHTML = html;
+}
+
+// Load prediction history
+async function loadPredictionHistory() {
+    const historyContent = document.getElementById('history-content');
+    
+    try {
+        const response = await fetch('/api/history/');
+        const data = await response.json();
+        
+        if (data.length === 0) {
+            historyContent.innerHTML = `
+                <div class="text-center py-5">
+                    <i class="fas fa-history fa-2x text-muted"></i>
+                    <p class="mt-3 text-muted">No prediction history found</p>
+                    <button class="btn btn-primary" onclick="showSection('predict')">
+                        Make Your First Prediction
+                    </button>
+                </div>
+            `;
+            return;
+        }
+        
+        let html = '<div class="table-responsive"><table class="table table-hover"><thead><tr><th>Date</th><th>Modules</th><th>Predicted Defects</th><th>High Risk</th><th>Actions</th></tr></thead><tbody>';
+        
+        data.forEach(item => {
+            const date = new Date(item.created_at).toLocaleDateString();
+            html += `
+                <tr>
+                    <td>${date}</td>
+                    <td>${item.summary.total_modules}</td>
+                    <td><span class="badge bg-danger">${item.summary.predicted_defects}</span></td>
+                    <td><span class="badge bg-warning">${item.summary.high_risk_modules}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary" onclick="viewPredictionDetails(${item.id})">
+                            View Details
+                        </button>
+                    </td>
+                </tr>
+            `;
+        });
+        
+        html += '</tbody></table></div>';
+        historyContent.innerHTML = html;
+        
+    } catch (error) {
+        historyContent.innerHTML = `
+            <div class="text-center py-5">
+                <i class="fas fa-exclamation-triangle fa-2x text-danger"></i>
+                <p class="mt-3 text-muted">Error loading prediction history</p>
+            </div>
+        `;
+    }
+}
+
+// View prediction details
+function viewPredictionDetails(predictionId) {
+    // This would typically open a modal or navigate to a detail page
+    alert(`Viewing details for prediction ${predictionId}`);
+}
+
+// Get CSRF token
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -35px;
+    top: 5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: #007bff;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 2px #007bff;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: -29px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background-color: #dee2e6;
+}
+
+.border-left-primary {
+    border-left: 4px solid #007bff !important;
+}
+
+.border-left-success {
+    border-left: 4px solid #28a745 !important;
+}
+
+.border-left-warning {
+    border-left: 4px solid #ffc107 !important;
+}
+
+.border-left-info {
+    border-left: 4px solid #17a2b8 !important;
+}
+</style>
+{% endblock %}
